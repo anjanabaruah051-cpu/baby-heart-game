@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Little Game For Baby ❤️</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0; padding:20px;
+  text-align:center;
+  font-family:Georgia,serif;
+  color:#a43b61;
+  background:linear-gradient(135deg,#ffe0eb,#fff4f7);
+}
+.card {
+  max-width:450px; margin:25px auto;
+  padding:25px; border-radius:25px;
+  background:#fffafa;
+  box-shadow:0 8px 30px #d88aa544;
+}
+h1 {font-size:30px;}
+p {line-height:1.7;}
+button {
+  border:0; border-radius:30px;
+  background:#e85d87; color:white;
+  padding:14px 25px; font-size:16px;
+  cursor:pointer;
+}
+#game {
+  height:380px; position:relative;
+  overflow:hidden; display:none;
+  border:2px dashed #e99ab4;
+  border-radius:18px; background:#ffeaf1;
+  touch-action:none;
+}
+#basket {
+  position:absolute; bottom:10px;
+  left:42%; font-size:38px;
+}
+.heart {position:absolute;font-size:28px;}
+#letter {display:none;}
+</style>
+</head>
+<body>
+<div class="card">
+
+<section id="welcome">
+<div style="font-size:60px">💗</div>
+<h1>Hey Baby!</h1>
+<p>I made a little game just for you.</p>
+<p>Ready to catch some love?</p>
+<button onclick="startGame()">Start Game ❤️</button>
+</section>
+
+<section id="playing" style="display:none">
+<h2>Catch My Hearts 💕</h2>
+<p>Catch 10 hearts to unlock your surprise!</p>
+<h3>Score: <span id="score">0</span>/10</h3>
+<div id="game">
+<div id="basket">🧺</div>
+</div>
+<p>Move your finger or mouse to catch hearts!</p>
+</section>
+
+<section id="letter">
+<div style="font-size:60px">💌</div>
+<h1>You caught my heart!</h1>
+<h2>A secret letter for Baby ❤️</h2>
+<p>
+Dear Baby,<br><br>
+Even though there are miles between us,
+I hope you know how special you are to me.<br><br>
+I wish we could share little moments,
+laugh together and make beautiful memories.<br><br>
+Until we meet, here's a little piece of my heart.
+<br><br>
+Sending you lots of love! 💗
+<br><br>
+Made with love, just for you.
+</p>
+<button onclick="location.reload()">Play Again 💕</button>
+</section>
+
+</div>
+
+<script>
+let score=0, hearts=[], running=false, lastSpawn=0;
+const game=document.getElementById("game");
+const basket=document.getElementById("basket");
+
+function startGame(){
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("playing").style.display="block";
+ game.style.display="block";
+ score=0; hearts=[];
+ document.getElementById("score").textContent=0;
+ running=true; lastSpawn=0;
+ requestAnimationFrame(update);
+}
+
+function move(e){
+ if(!running)return;
+ let r=game.getBoundingClientRect();
+ let x=e.clientX-r.left-30;
+ x=Math.max(0,Math.min(x,r.width-60));
+ basket.style.left=x+"px";
+}
+game.addEventListener("pointermove",move);
+game.addEventListener("pointerdown",move);
+
+function spawn(){
+ let el=document.createElement("div");
+ el.className="heart";
+ el.textContent="❤️";
+ let x=Math.random()*(game.clientWidth-35);
+ el.style.left=x+"px";
+ el.style.top="-35px";
+ game.appendChild(el);
+ hearts.push({el,x,y:-35,speed:2.5+Math.random()*2});
+}
+
+function update(t){
+ if(!running)return;
+ if(t-lastSpawn>650){spawn();lastSpawn=t;}
+ let b=basket.getBoundingClientRect();
+
+ hearts=hearts.filter(h=>{
+ h.y+=h.speed;
+ h.el.style.top=h.y+"px";
+ let r=h.el.getBoundingClientRect();
+ let caught=r.bottom>=b.top && r.top<=b.bottom &&
+ r.right>=b.left && r.left<=b.right;
+ if(caught){
+ h.el.remove(); score++;
+ document.getElementById("score").textContent=score;
+ if(score>=10){finish();return false;}
+ return false;
+ }
+ if(h.y>game.clientHeight){h.el.remove();return false;}
+ return true;
+ });
+ if(running)requestAnimationFrame(update);
+}
+
+function finish(){
+ running=false;
+ hearts.forEach(h=>h.el.remove());
+ hearts=[];
+ document.getElementById("playing").style.display="none";
+ document.getElementById("letter").style.display="block";
+}
+</script>
+</body>
+</html>
